@@ -1,0 +1,105 @@
+# =============================================================
+# Plik przypisania pinów dla DE1-SoC - Intel FPGA
+# Projekt: ALU 16-bit (Lab 1 ASK) - wersja testowa
+# BB[15:0] = {SW[9:0], 6'b0}  (górne 10 bitów ze SW, dolne 6 = 0)
+# BC[15:0] = hardcoded 0x0001 w VHDL (top-level wrapper)
+# S_ALU[4:0] -> SW[4:0] (ale SW już zajęte przez BB...)
+#
+# UWAGA: użyj wrappera top-level (patrz niżej) zamiast alu.vhd wprost
+# Urządzenie: 5CSEMA5F31C6 (Cyclone V)
+# =============================================================
+
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CSEMA5F31C6
+set_global_assignment -name TOP_LEVEL_ENTITY alu_top
+
+# =============================================================
+# ZEGAR
+# =============================================================
+set_location_assignment PIN_AF14 -to clk
+
+# =============================================================
+# SW[9:0] - podwójna rola przez KEY[0] jako selektor
+#   KEY[0] = 0 -> SW ustawia S_ALU[4:0] + S_F + C_in
+#   KEY[0] = 1 -> SW[9:0] ustawia BB[9:0] (BB[15:10]=0, BC=0x0001)
+# Logika multipleksowania w alu_top.vhd
+# =============================================================
+set_location_assignment PIN_AB12 -to SW[0]
+set_location_assignment PIN_AC12 -to SW[1]
+set_location_assignment PIN_AF9  -to SW[2]
+set_location_assignment PIN_AF10 -to SW[3]
+set_location_assignment PIN_AD11 -to SW[4]
+set_location_assignment PIN_AD12 -to SW[5]
+set_location_assignment PIN_AE11 -to SW[6]
+set_location_assignment PIN_AC9  -to SW[7]
+set_location_assignment PIN_AD10 -to SW[8]
+set_location_assignment PIN_AE9  -to SW[9]
+
+# =============================================================
+# KEY[3:0] - przyciski (active LOW)
+#   KEY[0] -> selektor trybu SW (operacja vs BB)
+#   KEY[1] -> reset / CLR
+# =============================================================
+set_location_assignment PIN_AA14 -to KEY[0]
+set_location_assignment PIN_AA15 -to KEY[1]
+set_location_assignment PIN_W15  -to KEY[2]
+set_location_assignment PIN_Y16  -to KEY[3]
+
+# =============================================================
+# LEDR[9:0] - wynik Y[9:0]
+# =============================================================
+set_location_assignment PIN_AA24 -to LEDR[0]
+set_location_assignment PIN_AB23 -to LEDR[1]
+set_location_assignment PIN_AC23 -to LEDR[2]
+set_location_assignment PIN_AD24 -to LEDR[3]
+set_location_assignment PIN_AG25 -to LEDR[4]
+set_location_assignment PIN_AF25 -to LEDR[5]
+set_location_assignment PIN_AE24 -to LEDR[6]
+set_location_assignment PIN_AF24 -to LEDR[7]
+set_location_assignment PIN_AF23 -to LEDR[8]
+set_location_assignment PIN_AE23 -to LEDR[9]
+
+# =============================================================
+# HEX0, HEX1 - wyświetlacze 7-segmentowe (Y[7:0], dekodowane w top)
+# (active LOW)
+# =============================================================
+set_location_assignment PIN_AE26 -to HEX0[0]
+set_location_assignment PIN_AE27 -to HEX0[1]
+set_location_assignment PIN_AE28 -to HEX0[2]
+set_location_assignment PIN_AG27 -to HEX0[3]
+set_location_assignment PIN_AF28 -to HEX0[4]
+set_location_assignment PIN_AG28 -to HEX0[5]
+set_location_assignment PIN_AH28 -to HEX0[6]
+
+set_location_assignment PIN_AJ29 -to HEX1[0]
+set_location_assignment PIN_AH29 -to HEX1[1]
+set_location_assignment PIN_AH30 -to HEX1[2]
+set_location_assignment PIN_AG30 -to HEX1[3]
+set_location_assignment PIN_AF29 -to HEX1[4]
+set_location_assignment PIN_AF30 -to HEX1[5]
+set_location_assignment PIN_AD27 -to HEX1[6]
+
+# =============================================================
+# Flagi C, Z, S, P -> LEDR[13:10]
+# =============================================================
+set_location_assignment PIN_AD23 -to LEDR[10]
+set_location_assignment PIN_AA25 -to LEDR[11]
+set_location_assignment PIN_AB25 -to LEDR[12]
+set_location_assignment PIN_AC25 -to LEDR[13]
+
+# =============================================================
+# IO Standard
+# =============================================================
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX0[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX1[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+
+# =============================================================
+# Pliki projektu
+# =============================================================
+set_global_assignment -name VHDL_FILE alu.vhd
+set_global_assignment -name VHDL_FILE alu_top.vhd
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
